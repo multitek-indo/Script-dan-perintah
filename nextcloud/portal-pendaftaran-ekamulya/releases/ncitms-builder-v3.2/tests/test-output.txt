@@ -1,0 +1,51 @@
+[PASS] Public page + existing theme + logo
+[PASS] Anonymous builder POST rejected
+[PASS] Anonymous preview redirects
+[PASS] Existing admin login
+[PASS] Legacy dashboard and sidebar
+[PASS] Admin section profile
+[PASS] Admin section hero
+[PASS] Admin section style
+[PASS] Admin section forms
+[PASS] Admin section announcements
+[PASS] Admin section guide
+[PASS] Admin section nav
+[PASS] Admin section media
+[PASS] Admin section seo
+[PASS] Admin section analytics
+[PASS] Admin section backup
+[PASS] Admin section maintenance
+[PASS] Wrong CSRF rejected
+[PASS] Cross origin rejected
+[PASS] Stale revision rejected
+[PASS] Real nginx multipart image upload >16 KiB
+[PASS] Invalid image refused
+[PASS] Unpublished media private
+[PASS] Save hero and slideshow
+[PASS] Draft isolated and preview escaped
+[PASS] Save custom style and favicon
+[PASS] Reject injected color
+[PASS] Save profile and WhatsApp
+[PASS] Save form schedule and category
+[PASS] Save announcement popup
+[PASS] Save FAQ and guide
+[PASS] Save navigation
+[PASS] Reject dangerous navigation
+[PASS] Save SEO
+[PASS] Publish
+[PASS] Published UI + metadata + assets
+[PASS] Schedule blocks redirect
+[PASS] Search filter
+[PASS] Used media deletion rejected
+[PASS] Snapshot
+[PASS] Open schedule
+[PASS] Original canonical form redirect
+[PASS] Analytics and audit populated
+[PASS] Maintenance draft not public
+[PASS] Publish maintenance blocks portal and redirect
+[PASS] Restore to draft then publish
+[PASS] Legacy theme change works
+[PASS] Existing account, form and logo unchanged
+[PASS] SQLite integrity
+[PASS] Legacy logo upload >16 KiB after builder
+TOTAL 50 assertions passed

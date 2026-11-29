@@ -1,0 +1,346 @@
+"""Additive portal builder for NCITMS V3.1; no external network calls."""
+import datetime as dt
+import hashlib, hmac, html, io, json, re, sqlite3, time, warnings
+from email import policy
+from email.parser import BytesParser
+from urllib.parse import urlsplit, parse_qs, urlencode
+from PIL import Image, ImageOps
+from zoneinfo import ZoneInfo
+
+BASE='/admin/builder'
+TZ=ZoneInfo('Asia/Jakarta')
+MAX=1048576
+FONTS={'system':'system-ui, sans-serif','classic':'Georgia, serif','modern':'Arial, sans-serif','humanist':'Verdana, sans-serif'}
+DEFAULT={'name':'LPK EKA MULYA','tagline':'Registration Center','headline':'Raih kompetensi. Bangun masa depan.','intro':'Temukan program dan formulir pendaftaran yang sesuai dengan kebutuhan Anda.','cta':'Lihat formulir','profile':'Pusat informasi dan pendaftaran resmi.','address':'','email':'','phone':'','hours':'','whatsapp':'','instagram':'','footer':'LPK Eka Mulya · Pendaftaran Online','seo_title':'','seo_desc':'','og_image':'','favicon':'','primary':'','accent':'','font':'system','banners':[],'announcements':[],'faq':[],'nav':[],'guide':'Pilih formulir, lengkapi data, lalu kirim pendaftaran. Gunakan kontak aktif.','forms':{},'maintenance':False,'maintenance_text':'Portal sedang dalam pemeliharaan. Silakan kembali nanti.'}
+FIELDS={'profile':[('name','Nama lembaga'),('tagline','Tagline'),('profile','Profil singkat'),('address','Alamat'),('email','Email'),('phone','Telepon'),('hours','Jam operasional'),('whatsapp','WhatsApp (62...)'),('instagram','URL Instagram'),('footer','Teks footer')], 'hero':[('headline','Judul utama'),('intro','Deskripsi'),('cta','Teks tombol')], 'style':[('primary','Warna utama #RRGGBB (kosong = tema lama)'),('accent','Warna aksen #RRGGBB (kosong = tema lama)'),('font','Font'),('favicon','Favicon')], 'seo':[('seo_title','Judul SEO'),('seo_desc','Deskripsi SEO'),('og_image','Gambar preview link')], 'guide':[('guide','Panduan pendaftaran')], 'maintenance':[('maintenance','Mode maintenance'),('maintenance_text','Pesan pemeliharaan')]}
+LONG={'intro','profile','address','guide','maintenance_text','seo_desc'}
+MEDIA={'favicon','og_image'}
+CSS='''
+.builder-shell{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px;max-width:1600px;margin:auto;padding:24px clamp(12px,3vw,40px)}.builder-shell>main{padding:0;min-width:0;width:100%}.builder-sidebar{background:var(--deep);color:#fff;border-radius:18px;padding:18px;height:max-content;position:sticky;top:12px}.builder-sidebar a{color:white;display:block;padding:10px 12px;text-decoration:none;border-radius:8px;overflow-wrap:anywhere}.builder-sidebar a:hover,.builder-sidebar a[aria-current]{background:#ffffff23}.builder-sidebar strong{display:block;color:var(--gold);padding:8px 12px}.builder-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}.builder-toolbar form{margin:0}.builder-panel{margin:0 0 18px}.builder-panel input:not([type=checkbox]),.builder-panel select,.builder-panel textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:white}.builder-panel textarea{min-height:100px}.builder-panel label{display:block;margin:0 0 12px}.builder-panel h2{margin:0 0 10px}.builder-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.builder-media img{width:100%;height:100px;object-fit:contain;background:#f5f5f5}.builder-media code{font-size:12px;overflow-wrap:anywhere}.builder-public{max-width:1500px;margin:auto}.builder-links{display:flex;flex-wrap:wrap;gap:12px}.builder-links a{color:white;text-decoration:none;font-size:14px}.builder-hero{padding-block:clamp(35px,6vw,90px)}.builder-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:10px}.builder-slide{flex:0 0 100%;scroll-snap-align:start;background:#fff;border-radius:18px;overflow:hidden;color:var(--ink)}.builder-slide img{width:100%;height:clamp(150px,26vw,330px);object-fit:cover;display:block}.builder-slide p{padding:12px;margin:0;color:var(--ink)}.builder-dots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.builder-dots a{color:#fff;border:1px solid #ffffff80;border-radius:6px;padding:3px 10px;text-decoration:none}.builder-thumb{width:100%;height:160px;object-fit:cover;border-radius:10px}.builder-search{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.builder-search input,.builder-search select{padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px;min-width:0;max-width:100%}.builder-search input{flex:1 1 180px}.builder-notice{border-left:4px solid var(--gold);margin:14px 0;padding:15px;background:white;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.builder-footer{background:var(--deep);color:white;padding:26px 0}.builder-footer a{color:white}.builder-footer p{white-space:pre-wrap;overflow-wrap:anywhere}.builder-wa{position:fixed;bottom:20px;right:20px;background:#146b39;color:white;padding:13px 18px;border-radius:40px;box-shadow:0 4px 16px #0003;text-decoration:none;font-weight:700;z-index:3}.builder-popup{position:fixed;bottom:82px;right:20px;max-width:min(400px,calc(100vw - 40px));background:white;border:1px solid var(--line);padding:18px;border-radius:16px;box-shadow:0 8px 32px #0003;z-index:4;overflow-wrap:anywhere}.builder-popup summary{cursor:pointer;color:var(--green);font-weight:700}.builder-preview{padding:12px;text-align:center;background:#fff1c6;color:#382b00}.builder-table{overflow:auto}.builder-table table{border-collapse:collapse;width:100%}.builder-table td,.builder-table th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.builder-panel pre{white-space:pre-wrap;overflow-wrap:anywhere}.builder-bar{display:inline-block;background:var(--green);height:10px;border-radius:3px}.builder-footer .wrap{padding-bottom:35px} @media(max-width:850px){.builder-shell{grid-template-columns:1fr}.builder-sidebar{position:static;display:flex;flex-wrap:wrap;gap:3px}.builder-sidebar strong{width:100%}.builder-sidebar a{font-size:13px;padding:8px}.builder-links{width:100%;padding-bottom:12px}.builder-nav{flex-wrap:wrap}.builder-wa{bottom:12px;right:12px}.builder-popup{bottom:68px;right:12px}} @media(prefers-reduced-motion:no-preference){.builder-slides{scroll-behavior:smooth}}
+'''
+def e(v): return html.escape(str(v),quote=True)
+def now():return dt.datetime.now(TZ)
+def dateval(v):
+    if not v:return ''
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}',v):raise ValueError('Waktu harus YYYY-MM-DDTHH:MM (WIB).')
+    dt.datetime.fromisoformat(v);return v
+
+def window(start,end):
+    start,end=dateval(start),dateval(end)
+    if start and end and start>=end:raise ValueError('Akhir harus sesudah awal.')
+    return start,end
+
+def available(start,end):
+    t=now().strftime('%Y-%m-%dT%H:%M');return (not start or start<=t) and (not end or t<end)
+
+def safe_url(v):
+    if not v:return ''
+    if v in ('#formulir','#panduan','#faq','#kontak','/'):return v
+    if any(ord(c)<33 or ord(c)==127 for c in v) or '\\' in v:raise ValueError('URL tidak valid.')
+    p=urlsplit(v)
+    if p.scheme!='https' or not p.hostname or p.username or p.password:raise ValueError('URL harus HTTPS atau anchor portal yang tersedia.')
+    return v
+
+def normalize(data):
+    if not 0<len(data)<=MAX:raise ValueError('File maksimal 1 MiB.')
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error',Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data),formats=['PNG','JPEG','WEBP']) as im:
+                if im.width*im.height>8_000_000 or max(im.size)>4096 or getattr(im,'n_frames',1)!=1:raise ValueError('Gambar statis maksimal 4096 px dan 8 MP.')
+                im.load();im=ImageOps.exif_transpose(im).convert('RGBA');im.thumbnail((1200,1200))
+                out=io.BytesIO();Image.frombytes('RGBA',im.size,im.tobytes()).save(out,'PNG',optimize=True)
+                if out.tell()>2*MAX:raise ValueError('Gambar hasil normalisasi terlalu besar.')
+                return out.getvalue()
+    except (OSError,SyntaxError,Image.DecompressionBombError,Image.DecompressionBombWarning,OverflowError):raise ValueError('Gambar tidak valid.') from None
+
+def refs(cfg):
+    return {x for x in [cfg['favicon'],cfg['og_image'],*[b['image'] for b in cfg['banners']],*[f['image'] for f in cfg['forms'].values()]] if x}
+def mediaurl(mid,preview=False):return BASE+'-media/'+mid+('?preview=1' if preview else '')
+def dump(v):return json.dumps(v,ensure_ascii=False,separators=(',',':'))
+
+def install(g):
+    db,H=g['db'],g['Handler'];oldget,oldpost=H.do_GET,H.post;oldpage,olddash=g['page'],g['dashboard']
+    def init():
+        with db() as c:
+            c.executescript('''CREATE TABLE IF NOT EXISTS builder_state (id INTEGER PRIMARY KEY CHECK(id=1), draft TEXT NOT NULL, published TEXT NOT NULL, rev INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS builder_media (id TEXT PRIMARY KEY, name TEXT NOT NULL, data BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS builder_backup (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, cfg TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS builder_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS builder_stats (day TEXT NOT NULL, kind TEXT NOT NULL, fid INTEGER NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(day,kind,fid));''')
+            c.execute('INSERT OR IGNORE INTO builder_state VALUES(1,?,?,0)',(dump(DEFAULT),dump(DEFAULT)))
+    def state(c):
+        r=c.execute('SELECT * FROM builder_state WHERE id=1').fetchone();return json.loads(r['draft']),json.loads(r['published']),r['rev']
+    def read(preview=False):
+        with db() as c:d,p,r=state(c);return d if preview else p
+    def audit(c,s,action):
+        c.execute('INSERT INTO builder_audit(ts,actor,action) VALUES(?,?,?)',(now().isoformat(timespec='seconds'),s['username'],action));c.execute('DELETE FROM builder_audit WHERE id NOT IN (SELECT id FROM builder_audit ORDER BY id DESC LIMIT 1000)')
+    def count(kind,fid=0):
+        try:
+            with db() as c:
+                c.execute('INSERT INTO builder_stats VALUES(?,?,?,1) ON CONFLICT(day,kind,fid) DO UPDATE SET count=count+1',(now().date().isoformat(),kind,fid));c.execute('DELETE FROM builder_stats WHERE day<?',((now().date()-dt.timedelta(days=90)).isoformat(),))
+        except sqlite3.Error:pass # registration must remain available if analytics fails
+    def page(title,content,admin=False,user=None):
+        p=oldpage(title,content,admin,user)
+        return p.replace('<meta name="referrer" content="no-referrer">','<meta name="referrer" content="same-origin">').replace('</style>',CSS+'</style>',1).replace('</head>','<meta name="builder-version" content="NCITMS-BUILDER-3.2"></head>',1)
+    g['page']=page
+    sections=[('profile','Profil & footer'),('hero','Hero banner'),('style','Warna, font & favicon'),('forms','Thumbnail & jadwal'),('announcements','Pengumuman & popup'),('guide','FAQ & panduan'),('nav','Navigasi'),('media','Media library'),('seo','SEO & preview link'),('analytics','Statistik'),('backup','Backup & audit'),('maintenance','Maintenance')]
+    def shell(content,section=''):
+        links=[('/admin/','Kelola formulir & tema','legacy')]+[(BASE+'?section='+k,v,k) for k,v in sections]
+        nav=''.join(f'<a href="{u}"'+(' aria-current="page"' if k==section else '')+f'>{e(v)}</a>' for u,v,k in links)
+        return '<div class="builder-shell"><aside class="builder-sidebar"><strong>PORTAL BUILDER · V3.2</strong>'+nav+'</aside>'+content+'</div>'
+    def dash(s,*a,**kw):
+        p=olddash(s,*a,**kw);m=re.search(r'<main\b[^>]*>.*?</main>',p,re.S)
+        return p[:m.start()]+shell(m.group(),'legacy')+p[m.end():] if m else p
+    g['dashboard']=dash
+    def form(s,action,rev,body,button='Simpan draft',upload=False):
+        return f'<form method="post" action="{BASE+ ("-upload" if upload else "")}"'+(' enctype="multipart/form-data"' if upload else '')+'>'+g['csrf'](s)+f'<input type="hidden" name="action" value="{e(action)}"><input type="hidden" name="rev" value="{rev}">{body}<button type="submit">{e(button)}</button></form>'
+    def select_media(k,v,media):
+        return f'<select name="{k}"><option value="">Tidak digunakan</option>'+''.join(f'<option value="{r["id"]}"'+(' selected' if r['id']==v else '')+f'>{e(r["name"])} · {r["id"]}</option>' for r in media)+'</select>'
+    def field(k,label,v,media):
+        if k in MEDIA:control=select_media(k,v,media)
+        elif k=='font':control='<select name="font">'+''.join(f'<option value="{x}"'+(' selected' if x==v else '')+f'>{x}</option>' for x in FONTS)+'</select>'
+        elif k=='maintenance':control='<input type="checkbox" name="maintenance" value="1"'+(' checked' if v else '')+'>'
+        elif k in LONG:control=f'<textarea name="{k}" maxlength="2000">{e(v)}</textarea>'
+        else:control=f'<input name="{k}" maxlength="300" value="{e(v)}">'
+        return f'<label>{e(label)}{control}</label>'
+    def lines(name,rows,keys,hint):
+        val='\n'.join(' | '.join(str(row[k]) for k in keys) for row in rows)
+        return f'<label>{e(hint)}<textarea name="{name}" maxlength="7000" rows="7">{e(val)}</textarea></label>'
+    def admin(s,section='profile',message=''):
+        if section not in dict(sections):section='profile'
+        with db() as c:
+            d,p,rev=state(c);media=c.execute('SELECT id,name FROM builder_media ORDER BY rowid DESC').fetchall();forms=c.execute('SELECT * FROM forms ORDER BY position,id').fetchall();backups=c.execute('SELECT id,ts FROM builder_backup ORDER BY id DESC').fetchall();logs=c.execute('SELECT ts,actor,action FROM builder_audit ORDER BY id DESC LIMIT 60').fetchall();stats=c.execute('SELECT * FROM builder_stats ORDER BY day DESC LIMIT 300').fetchall()
+        toolbar='<div class="builder-toolbar"><span class="status">'+('Draft belum dipublikasikan' if d!=p else 'Draft = publikasi')+'</span><a class="button outline" target="_blank" rel="noopener" href="'+BASE+'-preview">Pratinjau draft ↗</a>'+form(s,'publish',rev,'','Publikasikan')+'</div>'
+        body=''
+        if section in FIELDS:
+            body=''.join(field(k,l,d[k],media) for k,l in FIELDS[section])
+            if section=='hero':body+=lines('banners',d['banners'],['image','caption'],'Slideshow: ID media | caption (satu baris per slide, maks. 8)')
+            if section=='guide':body+=lines('faq',d['faq'],['q','a'],'FAQ: Pertanyaan | Jawaban (satu baris per FAQ)')
+            if section=='maintenance':body+='<p class="muted">Maintenance memblokir portal dan redirect formulir, bukan link Nextcloud yang sudah tersebar. Admin tetap dapat masuk.</p>'
+            body=form(s,section,rev,body)
+        elif section=='nav':body=form(s,section,rev,lines('nav',d['nav'],['label','url'],'Menu: Label | HTTPS URL atau #formulir, #panduan, #faq, #kontak'))
+        elif section=='announcements':body=form(s,section,rev,lines('announcements',d['announcements'],['title','text','start','end','popup'],'Judul | Isi | Mulai WIB | Selesai WIB | popup 0/1. Waktu YYYY-MM-DDTHH:MM atau kosong.'))
+        elif section=='forms':
+            for r in forms:
+                v=d['forms'].get(str(r['id']),{});b=f'<input type="hidden" name="id" value="{r["id"]}"><h3>{e(r["title"])}</h3><label>Kategori<input name="category" maxlength="80" value="{e(v.get("category",""))}"></label><label>Thumbnail{select_media("image",v.get("image",""),media)}</label>'
+                for k,l in [('start','Buka WIB'),('end','Tutup WIB')]:b+=f'<label>{l}<input type="datetime-local" name="{k}" value="{e(v.get(k,""))}"></label>'
+                body+=form(s,'formmeta',rev,b)+'<hr>'
+            body=body or '<p>Belum ada formulir.</p>'
+        elif section=='media':
+            body=form(s,'upload',rev,'<label>Nama media<input name="name" maxlength="100" required></label><label>PNG/JPEG/WebP statis ≤ 1 MiB<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required></label>','Upload',True)+'<p>Gunakan ID media untuk slideshow. Media yang digunakan draft, publikasi atau backup tidak dapat dihapus.</p><div class="builder-media">'
+            for r in media:body+=f'<div><img src="{mediaurl(r["id"],True)}" alt="{e(r["name"])}"><p>{e(r["name"])}<br><code>{r["id"]}</code></p>'+form(s,'delete_media',rev,f'<input type="hidden" name="id" value="{r["id"]}">','Hapus')+'</div>'
+            body+='</div>'
+        elif section=='backup':
+            body=form(s,'backup',rev,'','Snapshot draft sekarang')+'<p>Snapshot berisi konfigurasi builder dan referensi media, bukan akun, Forms, atau database Nextcloud. Restore menjadi draft dahulu.</p>'
+            for r in backups:body+=form(s,'restore',rev,f'<input type="hidden" name="id" value="{r["id"]}"><p>Snapshot #{r["id"]} · {e(r["ts"])}</p>','Pulihkan ke draft')
+            body+='<h3>Audit perubahan builder</h3><div class="builder-table"><table><tr><th>Waktu</th><th>Admin</th><th>Aksi</th></tr>'+''.join(f'<tr><td>{e(r["ts"])}</td><td>{e(r["actor"])}</td><td>{e(r["action"])}</td></tr>' for r in logs)+'</table></div>'
+        elif section=='analytics':
+            names={r['id']:r['title'] for r in forms};peak=max([r['count'] for r in stats]+[1]);body='<p>Pageview dan klik redirect portal; bukan jumlah peserta terdaftar atau pengunjung unik. Data agregat WIB, tanpa IP/cookie analytics, retensi 90 hari (pembersihan saat ada trafik).</p><div class="builder-table"><table><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th></tr>'+''.join(f'<tr><td>{e(r["day"])}</td><td>{e("Pageview" if r["kind"]=="view" else names.get(r["fid"],"Formulir #"+str(r["fid"])))}</td><td>{r["count"]} <span class="builder-bar" style="width:{round(80*r["count"]/peak)}px"></span></td></tr>' for r in stats)+'</table></div>'
+        msg=f'<p class="notice">{e(message)}</p>' if message else ''
+        return page('Portal Builder',shell(f'<main><div class="admin-head"><h1>Portal Builder</h1></div>{toolbar}{msg}<section class="panel builder-panel"><h2>{e(dict(sections)[section])}</h2>{body}</section></main>',section),True)
+    def public(cfg,preview=False,query=None):
+        query=query or {};q=query.get('q',[''])[0][:120];cat=query.get('category',[''])[0][:80]
+        with db() as c:rows=c.execute('SELECT * FROM forms WHERE active=1 ORDER BY position,id').fetchall()
+        cats=sorted({v['category'] for r in rows if (v:=cfg['forms'].get(str(r['id']))) and v['category']})
+        cards=[]
+        for r in rows:
+            v=cfg['forms'].get(str(r['id']),{});category=v.get('category','')
+            if cat and cat!=category:continue
+            if q and q.casefold() not in (r['title']+' '+r['description']+' '+category).casefold():continue
+            opened=available(v.get('start',''),v.get('end',''));img=v.get('image','');start=v.get('start','');end=v.get('end','')
+            image=f'<img class="builder-thumb" loading="lazy" src="{mediaurl(img,preview)}" alt="">' if img else ''
+            schedule=' · '.join([('Buka '+start.replace('T',' ')+' WIB') if start else '',('Tutup '+end.replace('T',' ')+' WIB') if end else '']).strip(' ·')
+            href=r['url'] if preview else BASE+'-go?'+urlencode({'id':r['id']})
+            button=f'<a class="button" href="{e(href)}" rel="noreferrer">Buka formulir →</a>' if opened else '<span class="status off">Pendaftaran belum/sudah ditutup</span>'
+            cards.append(f'<article class="form-card">{image}<div class="card-top"><span class="status">{e(category or "Pendaftaran")}</span><span class="status {"" if opened else "off"}">{"Dibuka" if opened else "Ditutup"}</span></div><h3>{e(r["title"])}</h3><p>{e(r["description"])}</p><small>{e(schedule)}</small>{button}</article>')
+        banners=''
+        if cfg['banners']:
+            banners='<div><div class="builder-slides" aria-label="Banner lembaga">'+''.join(f'<article class="builder-slide" id="slide-{i}"><img src="{mediaurl(b["image"],preview)}" alt="{e(b["caption"])}"><p>{e(b["caption"])}</p></article>' for i,b in enumerate(cfg['banners'],1))+'</div><div class="builder-dots">'+''.join(f'<a href="#slide-{i}" aria-label="Banner {i}">{i}</a>' for i in range(1,len(cfg['banners'])+1))+'</div></div>'
+        else:banners='<aside class="hero-note"><div class="accent"></div><h2>Pendaftaran lebih mudah.</h2><p>Pilih layanan dan lengkapi data sesuai petunjuk.</p></aside>'
+        notices=[];popup=''
+        for a in cfg['announcements']:
+            if not available(a['start'],a['end']):continue
+            notices.append(f'<aside class="builder-notice"><strong>{e(a["title"])}</strong>\n{e(a["text"])}</aside>')
+            if a['popup']=='1' and not popup:popup=f'<details open class="builder-popup"><summary>Informasi penting · {e(a["title"])} (tutup/buka)</summary><p>{e(a["text"])}</p></details>'
+        faq=''.join(f'<details class="panel"><summary>{e(a["q"])}</summary><p>{e(a["a"])}</p></details>' for a in cfg['faq'])
+        opts='<option value="">Semua kategori</option>'+''.join(f'<option value="{e(c)}"'+(' selected' if c==cat else '')+f'>{e(c)}</option>' for c in cats)
+        action=BASE+'-preview' if preview else '/'
+        search=f'<form class="builder-search" method="get" action="{action}"><input name="q" value="{e(q)}" maxlength="120" placeholder="Cari formulir" aria-label="Cari formulir"><select name="category" aria-label="Kategori">{opts}</select><button>Cari</button></form>'
+        maint=cfg['maintenance']
+        if maint:content=f'<main class="wrap"><section class="panel"><h1>Pemeliharaan portal</h1><p>{e(cfg["maintenance_text"])}</p></section></main>'
+        else:content=f'<section class="hero"><div class="wrap hero-inner builder-hero"><div><div class="eyebrow">{e(cfg["name"])}</div><h1>{e(cfg["headline"])}</h1><p>{e(cfg["intro"])}</p><a class="button gold" href="#formulir">{e(cfg["cta"])}</a></div>{banners}</div></section><main class="wrap builder-public">{"".join(notices)}<section id="formulir"><div class="section-head"><div><h2>Layanan pendaftaran</h2><p>Pilih formulir sesuai kebutuhan Anda.</p></div><span class="count">{len(cards)} formulir</span></div>{search}<div class="cards">{"".join(cards) or "<p>Belum ada formulir yang sesuai.</p>"}</div></section><section id="panduan"><h2>Panduan pendaftaran</h2><div class="steps"><div class="step"><b>1</b>Pilih formulir</div><div class="step"><b>2</b>Lengkapi data</div><div class="step"><b>3</b>Kirim pendaftaran</div></div><p style="white-space:pre-wrap">{e(cfg["guide"])}</p></section><section id="faq"><h2>Pertanyaan umum</h2>{faq or "<p>Belum ada FAQ.</p>"}</section></main>{popup}'
+        if preview:content='<div class="builder-preview">PRATINJAU DRAFT · hanya admin · <a href="'+BASE+'">Kembali ke builder</a></div>'+content
+        p=page(cfg['seo_title'] or 'Pusat pendaftaran',content)
+        # Preserve existing V3.1 logo markup; customize brand text only.
+        p=p.replace('<strong>LPK EKA MULYA</strong><small>Registration Center</small>',f'<strong>{e(cfg["name"])}</strong><small>{e(cfg["tagline"])}</small>',1)
+        nav=cfg['nav'] or [{'label':'Formulir','url':'#formulir'},{'label':'Panduan','url':'#panduan'},{'label':'FAQ','url':'#faq'},{'label':'Kontak','url':'#kontak'}]
+        p=p.replace('<nav class="wrap nav">','<nav class="wrap nav builder-nav">',1).replace('</nav>','<div class="builder-links">'+''.join(f'<a href="{e(x["url"])}" rel="noopener noreferrer">{e(x["label"])}</a>' for x in nav)+'</div></nav>',1)
+        wa='https://wa.me/'+cfg['whatsapp'] if cfg['whatsapp'] else ''
+        footer=f'<footer class="builder-footer" id="kontak"><div class="wrap"><strong>{e(cfg["name"])}</strong><p>{e(cfg["profile"])}</p><p>{e(cfg["address"])}</p><p>{e(cfg["hours"])}</p><p>{e(cfg["phone"])}</p><p>{e(cfg["email"])}</p>'+(f'<a href="{e(cfg["instagram"])}" rel="noopener noreferrer">Instagram</a> · ' if cfg['instagram'] else '')+(f'<a href="{wa}" rel="noopener noreferrer">WhatsApp</a>' if wa else '')+f'<p>{e(cfg["footer"])}</p></div></footer>'
+        p=re.sub(r'<footer\b[^>]*>.*?</footer>',lambda _:footer,p,count=1,flags=re.S)
+        if wa:p=p.replace('</body>',f'<a class="builder-wa" href="{wa}" rel="noopener noreferrer">WhatsApp</a></body>')
+        title=cfg['seo_title'] or cfg['name']+' · Pusat Pendaftaran';desc=cfg['seo_desc'] or cfg['intro'];host='https://'+g['HOST']
+        p=re.sub(r'<title>.*?</title>',lambda _:f'<title>{e(title)}</title>',p,count=1,flags=re.S)
+        meta=f'<meta name="description" content="{e(desc)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{host}/">'
+        if preview:meta+='<meta name="robots" content="noindex,nofollow">'
+        else:meta+=f'<link rel="canonical" href="{host}/">'
+        if cfg['og_image'] and not preview:meta+=f'<meta property="og:image" content="{host}{mediaurl(cfg["og_image"])}">'
+        if cfg['favicon']:meta+=f'<link rel="icon" type="image/png" href="{mediaurl(cfg["favicon"],preview)}">'
+        style='body{font-family:'+FONTS[cfg['font']]+'}'
+        if cfg['primary']:
+            color=cfg['primary'];style+=':root{--green:'+color+'} .button:not(.gold):not(.outline):not(.danger){color:'+contrast(color)+'}'
+        if cfg['accent']:
+            color=cfg['accent'];style+=':root{--gold:'+color+'} .gold,.logo{color:'+contrast(color)+'}'
+        p=p.replace('</style>',style+'</style>',1).replace('</head>',meta+'</head>',1)
+        return p
+    def contrast(color):
+        def linear(x):return x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4
+        lum=sum(a*linear(int(color[i:i+2],16)/255) for a,i in [(0.2126,1),(0.7152,3),(0.0722,5)])
+        return '#111111' if lum>.179 else '#ffffff'
+    def auth(self):
+        s=self.session();return s if s and s['username'] else None
+    def get(self):
+        path=urlsplit(self.path).path;query=parse_qs(urlsplit(self.path).query)
+        try:
+            if path in ('/','/index.html'):
+                cfg=read();count('view');return self.send(public(cfg,query=query),503 if cfg['maintenance'] else 200)
+            if path==BASE+'-go':
+                cfg=read();rid=int(query.get('id',['0'])[0]);v=cfg['forms'].get(str(rid),{})
+                if cfg['maintenance'] or not available(v.get('start',''),v.get('end','')):return self.send('Pendaftaran belum tersedia.',503 if cfg['maintenance'] else 403)
+                with db() as c:r=c.execute('SELECT url FROM forms WHERE id=? AND active=1',(rid,)).fetchone()
+                if not r:return self.send('Formulir tidak ditemukan.',404)
+                url=g['canonical'](r['url']);count('click',rid);return self.redirect(url)
+            if path.startswith(BASE+'-media/'):
+                mid=path.rsplit('/',1)[-1];preview=query.get('preview')==['1']
+                if not re.fullmatch(r'[0-9a-f]{24}',mid):return self.send('Tidak ditemukan',404)
+                if preview:
+                    if not auth(self):return self.send('Tidak ditemukan',404)
+                elif mid not in refs(read()):return self.send('Tidak ditemukan',404)
+                with db() as c:r=c.execute('SELECT data FROM builder_media WHERE id=?',(mid,)).fetchone()
+                if not r:return self.send('Tidak ditemukan',404)
+                data=r['data'];self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.end_headers();self.wfile.write(data);return
+            if path in (BASE,BASE+'-preview'):
+                s=auth(self)
+                if not s:return self.redirect('/admin/')
+                if path==BASE+'-preview':return self.send(public(read(True),True,query))
+                return self.send(admin(s,query.get('section',['profile'])[0], 'Perubahan tersimpan.' if query.get('ok')==['1'] else ''))
+            if path=='/admin/' and query.get('appearance')==['saved'] and (s:=auth(self)):return self.send(dash(s,'Pengaturan tampilan berhasil disimpan.'))
+            return oldget(self)
+        except (BrokenPipeError,ConnectionResetError):return
+        except ValueError:return self.send('Permintaan tidak valid.',400)
+        except Exception as exc:
+            print('Builder GET: '+type(exc).__name__,flush=True);return self.send('Kesalahan internal',500)
+    def parse(self,upload):
+        if self.headers.get('Transfer-Encoding'):raise ValueError('Transfer encoding tidak didukung.')
+        n=int(self.headers.get('Content-Length','0'));ct=self.headers.get('Content-Type','');kind=ct.split(';',1)[0].strip().lower()
+        if not 0<n<=(MAX+16384 if upload else 16384):raise ValueError('Ukuran permintaan tidak valid.')
+        if kind!=('multipart/form-data' if upload else 'application/x-www-form-urlencoded'):raise ValueError('Format permintaan tidak valid.')
+        raw=self.rfile.read(n)
+        if len(raw)!=n:raise ValueError('Permintaan tidak lengkap.')
+        if not upload:
+            vals=parse_qs(raw.decode('utf-8'),keep_blank_values=True,max_num_fields=30)
+            if any(len(v)!=1 for v in vals.values()):raise ValueError('Field ganda.')
+            return {k:v[0] for k,v in vals.items()}
+        msg=BytesParser(policy=policy.default).parsebytes(('Content-Type: '+ct+'\r\nMIME-Version: 1.0\r\n\r\n').encode('ascii')+raw)
+        if not msg.is_multipart() or msg.defects:raise ValueError('Upload tidak valid.')
+        vals={}
+        for part in msg.iter_parts():
+            k=part.get_param('name',header='content-disposition');v=part.get_payload(decode=True)
+            if k not in ('csrf','action','rev','name','image') or k in vals or part.is_multipart() or part.defects or part.get_content_disposition()!='form-data' or v is None:raise ValueError('Upload tidak valid.')
+            vals[k]=v if k=='image' else v.decode('utf-8')
+        return vals
+    def split(v,keys,limit):
+        if len(v)>7000:raise ValueError('Daftar terlalu panjang.')
+        out=[]
+        for row in v.splitlines():
+            if not row.strip():continue
+            parts=[x.strip() for x in row.split('|')]
+            if len(parts)!=len(keys) or len(out)>=limit or any(len(x)>1000 for x in parts):raise ValueError('Format daftar atau jumlah baris tidak valid.')
+            out.append(dict(zip(keys,parts)))
+        return out
+    def snapshot(c,cfg):
+        c.execute('INSERT INTO builder_backup(ts,cfg) VALUES(?,?)',(now().isoformat(timespec='seconds'),dump(cfg)));c.execute('DELETE FROM builder_backup WHERE id NOT IN (SELECT id FROM builder_backup ORDER BY id DESC LIMIT 20)')
+    def post(self):
+        path=urlsplit(self.path).path
+        if path not in (BASE,BASE+'-upload'):return oldpost(self)
+        s=auth(self)
+        if not s:return self.send('Silakan login.',403)
+        origin=self.headers.get('Origin');site=self.headers.get('Sec-Fetch-Site')
+        if site in ('cross-site','same-site') or (origin not in (None,'https://'+g['HOST']) and not (origin=='null' and site=='same-origin')):return self.send('Origin tidak diizinkan.',403)
+        section='profile'
+        try:
+            f=parse(self,path.endswith('-upload'));get=lambda k:f.get(k,'').strip();action=get('action');section={'formmeta':'forms','upload':'media','delete_media':'media','publish':'profile','restore':'backup','backup':'backup'}.get(action,action)
+            if not hmac.compare_digest(get('csrf').encode(),s['csrf'].encode()):return self.send('Token CSRF tidak valid.',403)
+            if (path.endswith('-upload'))!=(action=='upload'):raise ValueError('Endpoint tidak sesuai.')
+            image=normalize(f.get('image',b'')) if action=='upload' else None
+            with db() as c:
+                c.execute('BEGIN IMMEDIATE');d,p,rev=state(c)
+                if get('rev')!=str(rev):raise ValueError('Draft telah berubah. Muat ulang sebelum mengedit.')
+                mids={r[0] for r in c.execute('SELECT id FROM builder_media')}
+                def media(v,required=False):
+                    if (v or required) and v not in mids:raise ValueError('ID media tidak ditemukan.')
+                    return v
+                if action in FIELDS:
+                    for k,_ in FIELDS[action]:
+                        v=get(k)
+                        if len(v)>(2000 if k in LONG else 300):raise ValueError('Teks terlalu panjang.')
+                        if k in MEDIA:v=media(v)
+                        if k in ('primary','accent') and v and not re.fullmatch('#[0-9a-fA-F]{6}',v):raise ValueError('Warna harus #RRGGBB.')
+                        if k=='font' and v not in FONTS:raise ValueError('Font tidak valid.')
+                        if k=='whatsapp' and v and not re.fullmatch(r'62[0-9]{7,13}',v):raise ValueError('WhatsApp gunakan nomor 62 tanpa + atau spasi.')
+                        if k=='instagram':v=safe_url(v)
+                        if k=='maintenance':v=v=='1'
+                        if k in ('name','headline','cta') and not v:raise ValueError('Nama/judul/tombol wajib diisi.')
+                        d[k]=v
+                    if action=='hero':
+                        d['banners']=split(get('banners'),['image','caption'],8)
+                        for b in d['banners']:media(b['image'],True)
+                    if action=='guide':
+                        d['faq']=split(get('faq'),['q','a'],20)
+                        if any(not a['q'] or not a['a'] for a in d['faq']):raise ValueError('FAQ harus lengkap.')
+                elif action=='nav':
+                    d['nav']=split(get('nav'),['label','url'],10)
+                    for x in d['nav']:
+                        if not x['label'] or not safe_url(x['url']):raise ValueError('Menu tidak lengkap.')
+                elif action=='announcements':
+                    d['announcements']=split(get('announcements'),['title','text','start','end','popup'],10)
+                    for a in d['announcements']:
+                        if not a['title'] or not a['text'] or a['popup'] not in ('0','1'):raise ValueError('Pengumuman tidak lengkap.')
+                        a['start'],a['end']=window(a['start'],a['end'])
+                elif action=='formmeta':
+                    rid=int(get('id'))
+                    if not c.execute('SELECT 1 FROM forms WHERE id=?',(rid,)).fetchone():raise ValueError('Formulir tidak ditemukan.')
+                    if len(get('category'))>80:raise ValueError('Kategori terlalu panjang.')
+                    start,end=window(get('start'),get('end'));d['forms'][str(rid)]={'category':get('category'),'image':media(get('image')),'start':start,'end':end}
+                    valid={str(r[0]) for r in c.execute('SELECT id FROM forms')};d['forms']={k:v for k,v in d['forms'].items() if k in valid}
+                elif action=='upload':
+                    name=get('name')
+                    if not name or len(name)>100:raise ValueError('Nama media tidak valid.')
+                    mid=hashlib.sha256(image).hexdigest()[:24]
+                    if mid not in mids:
+                        n,size=c.execute('SELECT COUNT(*),COALESCE(SUM(length(data)),0) FROM builder_media').fetchone()
+                        if n>=100 or size+len(image)>64*MAX:raise ValueError('Batas media 100 file / 64 MiB tercapai.')
+                        c.execute('INSERT INTO builder_media VALUES(?,?,?)',(mid,name,image))
+                elif action=='delete_media':
+                    mid=media(get('id'),True);used=refs(d)|refs(p)
+                    for r in c.execute('SELECT cfg FROM builder_backup'):used|=refs(json.loads(r[0]))
+                    if mid in used:raise ValueError('Media masih digunakan oleh draft, publikasi atau snapshot.')
+                    c.execute('DELETE FROM builder_media WHERE id=?',(mid,))
+                elif action=='publish':
+                    if not refs(d)<=mids:raise ValueError('Media draft tidak lengkap.')
+                    snapshot(c,p);p=d
+                elif action=='backup':snapshot(c,d)
+                elif action=='restore':
+                    r=c.execute('SELECT cfg FROM builder_backup WHERE id=?',(int(get('id')),)).fetchone()
+                    if not r:raise ValueError('Snapshot tidak ditemukan.')
+                    d=json.loads(r[0]);snapshot(c,json.loads(c.execute('SELECT draft FROM builder_state WHERE id=1').fetchone()[0]))
+                else:raise ValueError('Aksi tidak dikenal.')
+                if len(dump(d).encode())>256*1024:raise ValueError('Konfigurasi terlalu besar.')
+                c.execute('UPDATE builder_state SET draft=?,published=?,rev=? WHERE id=1',(dump(d),dump(p),rev+1));audit(c,s,action)
+            return self.redirect(BASE+'?'+urlencode({'section':section,'ok':1}))
+        except (ValueError,UnicodeError) as exc:return self.send(admin(s,section,str(exc)),400)
+        except Exception as exc:
+            print('Builder POST: '+type(exc).__name__,flush=True);return self.send('Kesalahan internal; periksa journal backend.',500)
+    H.do_GET=get;H.post=post
+    return init

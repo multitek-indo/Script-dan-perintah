@@ -1,0 +1,21 @@
+[PASS] Mobile layout profile
+[PASS] Mobile layout hero
+[PASS] Mobile layout style
+[PASS] Mobile layout forms
+[PASS] Mobile layout announcements
+[PASS] Mobile layout guide
+[PASS] Mobile layout nav
+[PASS] Mobile layout media
+[PASS] Mobile layout seo
+[PASS] Mobile layout analytics
+[PASS] Mobile layout backup
+[PASS] Mobile layout maintenance
+[PASS] Hero selected media by readable name
+[PASS] Expand new banner slot
+[PASS] Native browser FormData includes reorder and collapsed slots
+[PASS] Native color input and labels
+[PASS] Native date and popup fields
+[PASS] FAQ answer accepts multiple lines
+[PASS] External menu destination readable
+[PASS] Desktop hero layout
+TOTAL 20 Chromium admin DOM assertions passed

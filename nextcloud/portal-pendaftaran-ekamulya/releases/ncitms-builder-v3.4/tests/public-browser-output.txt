@@ -1,0 +1,19 @@
+[PASS] 1440px no visible login in header
+[PASS] 1440px announcement no overlap
+[PASS] 1440px no horizontal overflow
+[PASS] 1440px carousel initializes
+[PASS] 1440px carousel still rotates
+[PASS] 1440px live search empty
+[PASS] 1440px no reload or scroll jump
+[PASS] 1440px reset restores results
+[PASS] 1440px matching search
+[PASS] 390px no visible login in header
+[PASS] 390px announcement no overlap
+[PASS] 390px no horizontal overflow
+[PASS] 390px carousel initializes
+[PASS] 390px carousel still rotates
+[PASS] 390px live search empty
+[PASS] 390px no reload or scroll jump
+[PASS] 390px reset restores results
+[PASS] 390px matching search
+TOTAL 18 Chromium assertions passed

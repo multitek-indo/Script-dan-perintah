@@ -1,0 +1,21 @@
+[PASS] Desktop CSP initialized, one banner visible
+[PASS] Desktop no navigation buttons or horizontal overflow
+[PASS] Desktop autoplay rotates while hovered and focused
+[PASS] Desktop opens selected original media
+[PASS] Desktop full image loaded and contained
+[PASS] Desktop rotation paused while viewer open
+[PASS] Desktop close resumes and loops
+[PASS] HP CSP initialized, one banner visible
+[PASS] HP no navigation buttons or horizontal overflow
+[PASS] HP autoplay rotates
+[PASS] HP opens selected original media
+[PASS] HP full image loaded and contained
+[PASS] HP rotation paused while viewer open
+[PASS] HP close resumes and loops
+[PASS] reduced all available posters accessible without controls
+[PASS] reduced opens viewer
+[PASS] off all available posters accessible without controls
+[PASS] off opens viewer
+[PASS] single all available posters accessible without controls
+[PASS] single opens viewer
+TOTAL 20 Chromium full-page fixture assertions passed

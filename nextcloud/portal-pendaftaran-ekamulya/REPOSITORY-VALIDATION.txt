@@ -1,0 +1,4 @@
+Edisi publik: 46 file dengan penggantian domain. Modul inti V3.3.2 dan V3.4 identik dengan distribusi asli.
+[PASS] 152 files inspected; Python/Bash syntax, baseline hash, limited secret patterns
+Not a full security scan, integration test, deployment or restore test.
+Tidak ada pengujian runtime edisi publik.

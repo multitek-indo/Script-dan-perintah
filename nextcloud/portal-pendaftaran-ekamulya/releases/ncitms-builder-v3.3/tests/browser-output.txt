@@ -1,0 +1,11 @@
+[PASS] CSP-authorized script initialized
+[PASS] Autoplay physically scrolls to second slide
+[PASS] Autoplay loops
+[PASS] Pause stops rotation
+[PASS] Manual next works while paused
+[PASS] Manual previous works
+[PASS] Portrait poster fit is contain
+[PASS] Mobile fixture has no horizontal page overflow
+[PASS] Reduced motion disables initial autoplay
+[PASS] Admin autoplay off respected
+TOTAL 10 Chromium fixture assertions passed

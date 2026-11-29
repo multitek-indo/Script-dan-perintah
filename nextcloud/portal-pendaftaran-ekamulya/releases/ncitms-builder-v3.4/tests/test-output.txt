@@ -1,0 +1,147 @@
+nginx: the configuration file /tmp/builder-test-3nw5mi4n/live/nginx.conf syntax is ok
+nginx: configuration file /tmp/builder-test-3nw5mi4n/live/nginx.conf test is successful
+[PASS] Public page + existing theme + logo
+[PASS] Anonymous builder POST rejected
+[PASS] Anonymous preview redirects
+[PASS] Existing admin login
+[PASS] Legacy dashboard and sidebar
+[PASS] Admin section profile
+[PASS] Admin section hero
+[PASS] Admin section style
+[PASS] Admin section forms
+[PASS] Admin section announcements
+[PASS] Admin section guide
+[PASS] Admin section nav
+[PASS] Admin section media
+[PASS] Admin section seo
+[PASS] Admin section analytics
+[PASS] Admin section backup
+[PASS] Admin section maintenance
+[PASS] Wrong CSRF rejected
+[PASS] Cross origin rejected
+[PASS] Stale revision rejected
+[PASS] Real nginx multipart image upload >16 KiB
+[PASS] Invalid image refused
+[PASS] High detail JPEG accepted (1200, 1200)
+[PASS] High detail JPEG accepted (1600, 1200)
+[PASS] High detail JPEG accepted (1600, 900)
+[PASS] All high detail JPEG persisted, output bounded
+[PASS] Transparent PNG accepted
+[PASS] Alpha preserved
+[PASS] Oversized image rejected with media error
+[PASS] Unpublished media private
+[PASS] Media assignment UI
+[PASS] Assign banner and publish in one request
+[PASS] Assign thumbnail directly
+[PASS] Profile save and publish in one request
+[PASS] Profile draft only does not change live
+[PASS] Save hero and slideshow
+[PASS] Draft isolated and preview escaped
+[PASS] Save custom style and favicon
+[PASS] Reject injected color
+[PASS] Save profile and WhatsApp
+[PASS] Save form schedule and category
+[PASS] Save announcement popup
+[PASS] Save FAQ and guide
+[PASS] Save navigation
+[PASS] Reject dangerous navigation
+[PASS] Save SEO
+[PASS] Publish
+[PASS] Published UI + metadata + assets
+[PASS] Second banner stays draft until publication
+[PASS] Two banners publish
+[PASS] Static script exact CSP hash
+[PASS] Admin page does not permit script
+[PASS] Autoplay defaults + full image viewer without controls
+[PASS] Save autoplay settings
+[PASS] Invalid interval refused
+[PASS] Disable autoplay
+[PASS] Reenable autoplay
+[PASS] Visual hero no ID input or visible identifier
+[PASS] Full browser-shaped hero submission reorder and pipe caption
+[PASS] Reordered banner + caption persisted, autoplay preserved
+[PASS] Visual missing media validation
+[PASS] Visual select remove banner without deleting media
+[PASS] Remove is draft only and media retained
+[PASS] Restore second banner using visual selection
+[PASS] Native color pickers with readable font labels
+[PASS] Visual color choice persists and accent follows theme
+[PASS] Theme inheritance preserved
+[PASS] Visual invalid color rejected
+[PASS] FAQ fields replace technical list
+[PASS] Visual FAQ supports pipe and newline
+[PASS] Menu has friendly destination labels
+[PASS] Visual internal and external navigation
+[PASS] Visual external javascript rejected
+[PASS] Announcement dates and popup human controls
+[PASS] Visual announcement with pipe and newline
+[PASS] Visual announcement invalid date range rejected
+[PASS] Media shows role and not visible raw IDs
+[PASS] Audit displays Indonesian action labels
+[PASS] Unused image deletion requires confirmation
+[PASS] Visual form metadata preview and schedule help
+[PASS] Third banner assigned and published
+[PASS] Three actual public posters with CSS fallback offsets
+[PASS] Schedule blocks redirect
+[PASS] Search filter
+[PASS] Used media deletion rejected
+[PASS] Snapshot
+[PASS] Open schedule
+[PASS] Original canonical form redirect
+[PASS] Analytics and audit populated
+[PASS] Maintenance draft not public
+[PASS] Publish maintenance blocks portal and redirect
+[PASS] Restore to draft then publish
+[PASS] Legacy theme change works
+[PASS] Existing account, form and logo unchanged
+[PASS] SQLite integrity
+[PASS] Legacy logo upload >16 KiB after builder
+[PASS] Admin link removed from header, footer access retained
+[PASS] Compact announcement uses in-flow link
+[PASS] Search fallback fragment
+[PASS] Owner account management available
+[PASS] Reject duplicate owner username
+[PASS] Reject weak operator password
+[PASS] Create operator
+[PASS] Reject duplicate operator
+[PASS] Separate operator hash and owner table
+[PASS] Operator login
+[PASS] Operator allowed profile
+[PASS] Operator allowed hero
+[PASS] Operator allowed style
+[PASS] Operator allowed forms
+[PASS] Operator allowed announcements
+[PASS] Operator allowed guide
+[PASS] Operator allowed nav
+[PASS] Operator allowed media
+[PASS] Operator allowed analytics
+[PASS] Operator direct GET forbidden seo
+[PASS] Operator direct GET forbidden backup
+[PASS] Operator direct GET forbidden maintenance
+[PASS] Operator direct GET forbidden users
+[PASS] Operator forged POST denied seo
+[PASS] Operator forged POST denied backup
+[PASS] Operator forged POST denied restore
+[PASS] Operator forged POST denied maintenance
+[PASS] Operator forged POST denied user_create
+[PASS] Operator forged POST denied user_reset
+[PASS] Operator forged POST denied user_toggle
+[PASS] Operator cannot assign SEO image
+[PASS] Operator legacy forms/theme UI without owner password
+[PASS] Operator can manage form visibility
+[PASS] Operator can change theme
+[PASS] Operator cannot use owner password route
+[PASS] Owner saves restricted maintenance draft
+[PASS] Owner saves restricted SEO draft
+[PASS] Operator preview restricted
+[PASS] Operator publishes allowed content
+[PASS] Restricted draft preserved
+[PASS] Operator session not in native table
+[PASS] Owner reset password revokes operator session
+[PASS] Old password invalid
+[PASS] New operator password valid
+[PASS] Deactivate revokes operator session
+[PASS] Reactivate operator
+[PASS] Reactivated login
+[PASS] Operator logout
+TOTAL 144 assertions passed

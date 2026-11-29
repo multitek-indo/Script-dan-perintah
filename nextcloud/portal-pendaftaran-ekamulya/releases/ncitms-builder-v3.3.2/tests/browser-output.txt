@@ -1,0 +1,48 @@
+Chromium: HTML penuh dari HTTP/Nginx; gambar simulasi ringan; CSP hash asli (img-src data: hanya fixture).
+Desktop dan HP: masing-masing 9 pemeriksaan selesai sebelum timeout alat pada kasus reduced motion. Kasus lain dijalankan terpisah.
+[PASS] Desktop JS initialized, one banner
+[PASS] Desktop compact viewport, no controls
+[PASS] Desktop automatic next (hover does not pause)
+[PASS] Desktop stable banner height
+[PASS] Desktop opens correct image
+[PASS] Desktop image is readable and contained
+[PASS] Desktop pauses only while viewer open
+[PASS] Desktop resumes to third poster
+[PASS] Desktop loops to first poster
+[PASS] HP JS initialized, one banner
+[PASS] HP compact viewport, no controls
+[PASS] HP automatic next (hover does not pause)
+[PASS] HP stable banner height
+[PASS] HP opens correct image
+[PASS] HP image is readable and contained
+[PASS] HP pauses only while viewer open
+[PASS] HP resumes to third poster
+[PASS] HP loops to first poster
+[PASS] Desktop reduced-motion JS initialized, one banner
+[PASS] Desktop reduced-motion compact viewport, no controls
+[PASS] Desktop reduced-motion automatic next (hover does not pause)
+[PASS] Desktop reduced-motion stable banner height
+[PASS] Desktop reduced-motion opens correct image
+[PASS] Desktop reduced-motion image is readable and contained
+[PASS] Desktop reduced-motion pauses only while viewer open
+[PASS] Desktop reduced-motion resumes to third poster
+[PASS] Desktop reduced-motion loops to first poster
+TOTAL 9 Chromium assertions passed
+[PASS] CSS fallback desktop script blocked, one poster
+[PASS] CSS fallback desktop second poster automatic
+[PASS] CSS fallback desktop third poster automatic
+[PASS] CSS fallback desktop loops with fixed height
+[PASS] CSS fallback desktop link points to selected image
+TOTAL 5 Chromium assertions passed
+[PASS] CSS fallback HP script blocked, one poster
+[PASS] CSS fallback HP second poster automatic
+[PASS] CSS fallback HP third poster automatic
+[PASS] CSS fallback HP loops with fixed height
+[PASS] CSS fallback HP link points to selected image
+TOTAL 5 Chromium assertions passed
+[PASS] off static one poster
+[PASS] off viewer works
+[PASS] single static one poster
+[PASS] single viewer works
+TOTAL 4 Chromium assertions passed
+TOTAL 41 distinct completed assertions (18 + 9 + 5 + 5 + 4).

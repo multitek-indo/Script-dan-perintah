@@ -18,3 +18,16 @@ __pycache__/
 /secrets/
 /backups/
 /private/
+.venv/
+*.sqlite-*
+*.sqlite3-wal
+*.sqlite3-shm
+*.tar.gz
+*.zip
+*.bak
+*.p12
+*.pfx
+*.crt
+**/credentials.json
+**/auth.txt
+**/backup-info.txt
