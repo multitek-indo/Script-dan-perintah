@@ -1,0 +1,22 @@
+[Unit]
+Description=NCITMS Registration Hub
+After=network.target
+[Service]
+User=ncitms-hub
+Group=ncitms-hub
+EnvironmentFile=/etc/ncitms-portal/portal.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ncitms-hub/app.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ncitms-hub
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=80
+TimeoutStopSec=15
+[Install]
+WantedBy=multi-user.target

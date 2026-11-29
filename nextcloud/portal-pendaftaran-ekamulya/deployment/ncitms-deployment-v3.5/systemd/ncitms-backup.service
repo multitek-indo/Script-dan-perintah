@@ -1,0 +1,6 @@
+[Unit]
+Description=NCITMS SQLite backup
+[Service]
+Type=oneshot
+ExecStart=/opt/ncitms-hub/manage/backup.sh
+UMask=0077

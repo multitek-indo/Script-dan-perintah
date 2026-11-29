@@ -1,0 +1,23 @@
+[PASS] Actual fresh init without preexisting database
+[PASS] No placeholder form seeded
+nginx: the configuration file /tmp/ncitms35-e_4oiwik/nginx.conf syntax is ok
+nginx: configuration file /tmp/ncitms35-e_4oiwik/nginx.conf test is successful
+[PASS] Generated Nginx config syntax
+[PASS] Fresh portal via real Nginx
+[PASS] Custom institution escaped
+[PASS] Canonical custom hostname
+[PASS] Single CSP header with script hash
+[PASS] Anonymous mutation rejected
+[PASS] Admin login page available
+[PASS] Login using dynamic HTTPS origin
+[PASS] Admin dashboard
+[PASS] Reject foreign Nextcloud URL
+[PASS] Accept custom Nextcloud URL
+[PASS] Public form listed
+[PASS] Users menu available
+[PASS] Online snapshot integrity
+[PASS] Restore preserves form and revokes sessions
+[PASS] Reject different Nextcloud mapping
+[PASS] Different portal host, same Nextcloud accepted
+[PASS] Reject invalid checksum before DB creation
+20 checks passed

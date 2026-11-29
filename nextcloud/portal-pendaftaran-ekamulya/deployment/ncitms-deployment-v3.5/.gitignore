@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.sqlite*
+*.db
+*.env
+*.tar.gz
+*.zip
+*.pem
+*.key
+manifest.json

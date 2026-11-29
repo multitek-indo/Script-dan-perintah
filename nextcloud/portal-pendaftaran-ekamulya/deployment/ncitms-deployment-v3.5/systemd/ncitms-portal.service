@@ -1,0 +1,21 @@
+[Unit]
+Description=NCITMS dedicated reverse proxy
+After=ncitms-hub.service
+Requires=ncitms-hub.service
+[Service]
+User=ncitms-hub
+Group=ncitms-hub
+RuntimeDirectory=ncitms-portal
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/mkdir -p /run/ncitms-portal/body /run/ncitms-portal/proxy
+ExecStartPre=/usr/sbin/nginx -t -c /etc/ncitms-portal/nginx.conf
+ExecStart=/usr/sbin/nginx -c /etc/ncitms-portal/nginx.conf -g 'daemon off;'
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run/ncitms-portal
+[Install]
+WantedBy=multi-user.target
