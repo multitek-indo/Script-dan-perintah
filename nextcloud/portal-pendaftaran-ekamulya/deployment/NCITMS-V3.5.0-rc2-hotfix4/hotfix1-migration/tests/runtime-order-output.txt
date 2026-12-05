@@ -1,0 +1,9 @@
+test_auto_rollback (__main__.RuntimeOrder.test_auto_rollback) ... ok
+test_manual_rollback (__main__.RuntimeOrder.test_manual_rollback) ... ok
+test_migrate (__main__.RuntimeOrder.test_migrate) ... ok
+test_nginx_runtime (__main__.RuntimeOrder.test_nginx_runtime) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+OK

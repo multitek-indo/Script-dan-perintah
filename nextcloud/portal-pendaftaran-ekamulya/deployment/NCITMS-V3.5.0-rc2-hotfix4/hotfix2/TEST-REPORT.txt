@@ -1,0 +1,21 @@
+test_api_error (__main__.Stats.test_api_error) ... Belum terverifikasi: portal ID 1
+ok
+test_changed_url (__main__.Stats.test_changed_url) ... ok
+test_duplicate_forms (__main__.Stats.test_duplicate_forms) ... ok
+test_html_escape (__main__.Stats.test_html_escape) ... ok
+test_missing_count (__main__.Stats.test_missing_count) ... ok
+test_no_answers_in_snapshot (__main__.Stats.test_no_answers_in_snapshot) ... ok
+test_patch (__main__.Stats.test_patch) ... ok
+test_repeat_and_delete (__main__.Stats.test_repeat_and_delete) ... ok
+test_stale (__main__.Stats.test_stale) ... ok
+test_success (__main__.Stats.test_success) ... ok
+test_unauthorized (__main__.Stats.test_unauthorized) ... Belum terverifikasi: portal ID 1
+ok
+test_wrong_host (__main__.Stats.test_wrong_host) ... ok
+test_wrong_share (__main__.Stats.test_wrong_share) ... ok
+test_zero (__main__.Stats.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.027s
+
+OK

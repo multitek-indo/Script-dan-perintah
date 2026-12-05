@@ -1,0 +1,1 @@
+Current packaging validation: constituent manifests verified; Hotfix 2 unit tests 14/14 and Hotfix 3 unit tests 9/9; exact fixture patch chain HF2 -> HF4 compiled; new shell wrappers syntax checked. No live GitHub write, no fresh VPS deployment, no new actual submit test. Previous runtime reports retained separately. Public release must remain pre-release.

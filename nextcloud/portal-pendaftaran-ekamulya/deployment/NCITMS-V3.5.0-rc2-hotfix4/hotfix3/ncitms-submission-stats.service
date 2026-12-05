@@ -1,0 +1,10 @@
+[Unit]
+Description=NCITMS local Nextcloud Snap submission statistics
+After=snap.nextcloud.mysql.service
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/ncitms-submission-stats/local_sync.py sync
+TimeoutStartSec=120
+UMask=0077

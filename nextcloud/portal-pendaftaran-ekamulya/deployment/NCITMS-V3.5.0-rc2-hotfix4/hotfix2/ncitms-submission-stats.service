@@ -1,0 +1,13 @@
+[Unit]
+Description=NCITMS verified submission statistics (read only)
+ConditionPathExists=/etc/ncitms-submission-stats/config.json
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/ncitms-submission-stats/sync_stats.py sync
+TimeoutStartSec=120
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ncitms-submission-stats

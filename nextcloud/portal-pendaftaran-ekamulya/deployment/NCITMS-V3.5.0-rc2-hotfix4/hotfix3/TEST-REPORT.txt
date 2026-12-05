@@ -1,0 +1,22 @@
+test_ambiguous (test_local_sync.TestLocal.test_ambiguous) ... ok
+test_bad_config (test_local_sync.TestLocal.test_bad_config) ... ok
+test_duplicate_share (test_local_sync.TestLocal.test_duplicate_share) ... ok
+test_empty (test_local_sync.TestLocal.test_empty) ... ok
+test_failure (test_local_sync.TestLocal.test_failure) ... Pembacaan lokal gagal: RuntimeError
+ok
+test_foreign_domain (test_local_sync.TestLocal.test_foreign_domain) ... ok
+test_mapping (test_local_sync.TestLocal.test_mapping) ... ok
+test_query (test_local_sync.TestLocal.test_query) ... ok
+test_zero (test_local_sync.TestLocal.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK
+Portal ID 1 'Portal 1': Belum terverifikasi (tautan tidak cocok/ambigu atau pembacaan gagal)
+Portal ID 1 'Portal 1' -> Nextcloud ID 1 'A': 6 respons
+Portal ID 1 'Portal 1': Belum terverifikasi (tautan tidak cocok/ambigu atau pembacaan gagal)
+Portal ID 1 'Portal 1': Belum terverifikasi (tautan tidak cocok/ambigu atau pembacaan gagal)
+Portal ID 1 'Portal 1': Belum terverifikasi (tautan tidak cocok/ambigu atau pembacaan gagal)
+Portal ID 2 'Portal 2' -> Nextcloud ID 1 'LPK': 6 respons
+Portal ID 1 'Portal 1' -> Nextcloud ID 2 'Form': 0 respons

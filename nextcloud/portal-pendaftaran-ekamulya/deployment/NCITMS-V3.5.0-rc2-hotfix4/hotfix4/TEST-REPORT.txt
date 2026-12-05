@@ -1,0 +1,95 @@
+[PASS] Legacy database initialized before migration
+[PASS] Legacy rows preserved exactly after migration
+[PASS] Default institution comes from existing published profile
+[PASS] Existing form and published headline visible
+[PASS] Legacy portal retains V3.4 marker and training link
+[PASS] Anonymous training GET redirects
+[PASS] Anonymous training POST denied
+[PASS] Public empty catalogue
+[PASS] Legacy admin has Training Center link
+[PASS] Public redirect remains functional
+[PASS] Redirect does not change either statistic
+[PASS] Pageview request succeeds
+[PASS] One pageview counted
+[PASS] Refresh counts another pageview
+[PASS] Historical clicks retained separately
+[PASS] Admin analytics fails closed without snapshot
+[PASS] Independent visit metric and historical pageview displayed
+[PASS] Analytics and draft preview do not add visits
+[PASS] Training catalogue does not add visits
+[PASS] Maintenance response is not counted
+[PASS] Owner can open new dashboard
+[PASS] Wrong CSRF denied
+[PASS] Cross-origin denied
+[PASS] Create second institution
+[PASS] Owner adds public program
+[PASS] Owner adds draft program
+[PASS] Catalogue only published; text escaped
+[PASS] Reject foreign registration form
+[PASS] Reject cross-org program id on participant creation
+[PASS] Add manual participant
+[PASS] Import CSV actual records
+[PASS] Reimport stable IDs is idempotent
+[PASS] Conflicting external ID rolls back entire batch
+[PASS] Second tenant independent record
+[PASS] Actual local dashboard counts three registrations
+[PASS] Approval cannot skip verification
+[PASS] Cannot issue before completion
+[PASS] Pending to verified
+[PASS] Stale transition rejected
+[PASS] Verified to approved generates reg number
+[PASS] Approval replay rejected
+[PASS] Approved to completed
+[PASS] Issue completed certificate
+[PASS] Duplicate certificate rejected
+[PASS] Authenticated PDF generated
+[PASS] QR verification valid, does not expose personal info
+[PASS] Public certificate token rejects invalid
+[PASS] Anonymous PDF denied
+[PASS] Legacy operator creation still works
+[PASS] Operator with no training grant denied
+[PASS] Owner grants scoped dashboard + participants
+[PASS] Operator sees scoped dashboard
+[PASS] Operator cannot read other tenant
+[PASS] Operator cannot open verification section
+[PASS] Operator direct POST approval forbidden
+[PASS] Operator cannot grant own permissions
+[PASS] Operator cannot download certificate without permission
+[PASS] Operator cannot use cross-tenant program ID
+[PASS] Operator may add in own tenant
+[PASS] Owner permission revoke effective immediately
+[PASS] Legacy portal operator still accesses legacy dashboard
+[PASS] AI disabled gives controlled response
+[PASS] System health available owner only
+[PASS] Certificate revoke requires confirmation
+[PASS] Certificate revoked
+[PASS] Revoked token displays status and PDF denied
+[PASS] Foreign keys clean and audit present
+[PASS] Manifest records training schema
+[PASS] Restore retains training and revocations; sessions removed
+[PASS] Code-only rollback restores legacy public page
+[PASS] Training rows retained after code rollback
+71 checks passed
+
+=== Unchanged submission renderer / Hotfix 2 regression (14 tests) ===
+test_api_error (__main__.Stats.test_api_error) ... Belum terverifikasi: portal ID 1
+ok
+test_changed_url (__main__.Stats.test_changed_url) ... ok
+test_duplicate_forms (__main__.Stats.test_duplicate_forms) ... ok
+test_html_escape (__main__.Stats.test_html_escape) ... ok
+test_missing_count (__main__.Stats.test_missing_count) ... ok
+test_no_answers_in_snapshot (__main__.Stats.test_no_answers_in_snapshot) ... ok
+test_patch (__main__.Stats.test_patch) ... ok
+test_repeat_and_delete (__main__.Stats.test_repeat_and_delete) ... ok
+test_stale (__main__.Stats.test_stale) ... ok
+test_success (__main__.Stats.test_success) ... ok
+test_unauthorized (__main__.Stats.test_unauthorized) ... Belum terverifikasi: portal ID 1
+ok
+test_wrong_host (__main__.Stats.test_wrong_host) ... ok
+test_wrong_share (__main__.Stats.test_wrong_share) ... ok
+test_zero (__main__.Stats.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.036s
+
+OK

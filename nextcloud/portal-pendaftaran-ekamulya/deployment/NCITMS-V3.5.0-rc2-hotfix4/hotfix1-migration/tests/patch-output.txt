@@ -1,0 +1,9 @@
+test_additive (__main__.Patch.test_additive) ... ok
+test_missing_anchor (__main__.Patch.test_missing_anchor) ... ok
+test_routes (__main__.Patch.test_routes) ... ok
+test_wrong_proxy (__main__.Patch.test_wrong_proxy) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
